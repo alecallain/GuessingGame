@@ -1,25 +1,43 @@
-use std::io;
-use std::cmp::Ordering;
 use rand::prelude::*;
+use std::cmp::Ordering;
+use std::io;
+
+const MIN: u32 = 1;
+const MAX: u32 = 100;
 
 fn main() {
-    println!("Guess the number!");
+    println!("Guess the number between {MIN} and {MAX}!");
 
-    let secret_number = rand::rng().random_range(1..=100);
+    let secret_number: u32 = rand::rng().random_range(MIN..=MAX);
 
     loop {
         println!("Please input your guess:");
 
         let mut guess = String::new();
 
-        io::stdin().read_line(&mut guess).expect("Failed to read line");
+        match io::stdin().read_line(&mut guess) {
+            Ok(0) => {
+                println!("No more input. The number was {secret_number}.");
+                break;
+            }
+            Ok(_) => {}
+            Err(e) => {
+                eprintln!("Failed to read input: {e}");
+                break;
+            }
+        }
 
-        let guess: u32 = match guess.trim().parse() {
-            Ok(num) => num,
-            Err(_) => continue,
+        let Ok(guess) = guess.trim().parse::<u32>() else {
+            println!("Please type a whole number.");
+            continue;
         };
 
-        println!("You guessed: {}", guess);
+        if !(MIN..=MAX).contains(&guess) {
+            println!("Your guess should be between {MIN} and {MAX}.");
+            continue;
+        }
+
+        println!("You guessed: {guess}");
 
         match guess.cmp(&secret_number) {
             Ordering::Less => println!("Too small!"),
@@ -27,7 +45,7 @@ fn main() {
             Ordering::Equal => {
                 println!("You win!");
                 break;
-            },
+            }
         }
     }
 }
